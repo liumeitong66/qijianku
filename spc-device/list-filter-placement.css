@@ -1,0 +1,9 @@
+.filters.spc-list-filter,.spc-list-filter{box-sizing:border-box;width:100%;height:auto!important;min-height:60px!important;flex:0 0 auto!important;margin:0!important;padding:12px 14px!important;border:0!important;border-bottom:1px solid #e8edf2!important;border-radius:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:12px!important;overflow:visible}
+.spc-list-filter .filter-actions,.spc-list-filter .actions{width:auto!important;margin:0!important;grid-column:auto!important;justify-self:auto!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:0!important}
+.spc-list-filter .field{min-width:0;margin:0!important;align-self:center!important}
+.spc-list-filter .field>label{display:none!important}
+.spc-list-filter .control,.spc-list-filter .btn{box-sizing:border-box;height:36px!important;min-height:36px!important;margin-top:0!important;margin-bottom:0!important}
+.spc-list-filter .control{display:flex;align-items:center}
+.table-panel>.table-title{padding-left:14px;padding-right:14px}
+.device-list-pane>.spc-list-filter{background:#fff;border:1px solid #dce3ec!important;border-radius:8px!important}
+@media(max-width:1100px){.spc-list-filter .field{flex:0 1 210px!important;max-width:100%;width:auto!important}.spc-list-filter .filter-actions,.spc-list-filter .actions{flex:0 0 auto!important}}

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN"><head><script src="analysis-edit-session.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>设备管理</title><link rel="stylesheet" href="management-common.css"><style>
+.management-page[data-page="device-management"] .main{gap:14px;overflow:hidden}
+.management-page[data-page="device-management"] .management-filters{height:88px!important;flex:0 0 88px!important;min-height:88px;padding:14px 16px;gap:12px}
+.management-page[data-page="device-management"] .management-filters .field{gap:0}
+.management-page[data-page="device-management"] .management-filters label{height:auto;margin-bottom:6px;line-height:normal;font-weight:550;color:#59687b}
+.management-page[data-page="device-management"] .management-filters .control{border-color:#cfd8e4;border-radius:4px;font-size:14px}
+.management-page[data-page="device-management"] .management-filters .keyword{width:220px}
+.management-page[data-page="device-management"] .management-filters .filter-actions{gap:8px}
+.management-page[data-page="device-management"] .management-filters .filter-actions .btn{min-width:0}
+.management-page[data-page="device-management"] .management-filters .status{width:180px}
+.device-management-workspace{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;flex:1;min-height:0;overflow:hidden}
+.device-org-panel,.device-list-pane{min-height:0;min-width:0}
+.device-org-panel{display:flex;flex-direction:column;overflow:hidden}
+.device-org-head{height:54px;flex:0 0 54px;padding:0 14px;border-bottom:1px solid #e6ebf1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.device-org-head b{color:#17365f;font-size:14px}.device-org-head .btn{height:30px;padding:0 9px}
+.device-org-tree{flex:1;min-height:0;overflow:auto;padding:8px}
+.device-org-search{margin:8px 8px 0;flex:0 0 34px;display:flex;align-items:center;gap:6px;padding:0 9px;border:1px solid #cfd8e4;border-radius:4px;color:#8a98a9;background:#fff}.device-org-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#334155;font:inherit;font-size:12px}.device-org-search input::placeholder{color:#9aa7b7}
+.org-tree-row{position:relative;height:36px;padding:0 6px 0 calc(7px + var(--org-depth,0)*18px);border-radius:5px;display:flex;align-items:center;gap:4px;color:#41536a;cursor:pointer;user-select:none}
+.org-tree-row:hover{background:#f5f8fc}.org-tree-row.is-active{background:#eaf2ff;color:#2468e8;font-weight:650}
+.org-tree-toggle{position:relative;width:22px;height:28px;flex:0 0 22px;border:0;background:transparent;color:#7b899b;cursor:pointer;font-size:0}
+.org-tree-toggle:before{content:"";position:absolute;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);left:7px;top:8px}
+.org-tree-toggle.is-collapsed:before{transform:rotate(-45deg);left:5px;top:10px}.org-tree-toggle.is-leaf:before{display:none}
+.org-tree-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-tree-more{position:relative;width:28px;height:26px;margin-left:auto;padding-left:7px;flex:0 0 28px;border:0;border-left:1px solid #edf1f5;border-radius:0 4px 4px 0;background:transparent;color:#78869a;cursor:pointer;font-size:0;line-height:1}.org-tree-more:before{content:"";position:absolute;left:16px;top:11px;width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}.org-tree-more:hover{background:#fff;color:#2468e8}
+.org-node-menu{position:absolute;right:5px;top:31px;z-index:12;width:116px;padding:4px;background:#fff;border:1px solid #dce4ee;border-radius:6px;box-shadow:0 8px 20px rgba(32,55,84,.16)}
+.org-node-menu button{width:100%;height:30px;padding:0 9px;border:0;border-radius:4px;background:#fff;text-align:left;color:#475569;cursor:pointer}.org-node-menu button:hover{background:#f2f7ff;color:#2468e8}.org-node-menu button.danger{color:#df4a4a}
+.device-list-pane{display:flex;flex-direction:column;gap:12px;overflow:hidden}.device-list-pane .management-toolbar{flex:0 0 58px;min-height:58px}.device-list-pane .records{min-height:0}.device-list-pane .tablebox{min-width:0;overflow:auto}.device-list-pane .table{min-width:1210px}
+.runtime-status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#526176}.runtime-status:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#a9b3c1}.runtime-status.is-connected,.runtime-status.is-normal{color:#267a55}.runtime-status.is-connected:before,.runtime-status.is-normal:before{background:#20a464;box-shadow:0 0 0 2px rgba(32,164,100,.12)}.runtime-status.is-delayed{color:#a7650a}.runtime-status.is-delayed:before{background:#e6a23c}.runtime-status.is-interrupted{color:#c43d3d}.runtime-status.is-interrupted:before{background:#df4a4a}.runtime-status.is-unmonitored{color:#8995a5}.runtime-status.is-unmonitored:before{background:#b7c0cb}
+.device-action-cell{overflow:visible!important;position:relative}.device-action-cell:hover:after{display:none}.device-operation{display:inline-flex;align-items:center;gap:14px}.device-operation>.action-btn+.action-btn{margin-left:0!important}.device-more-wrap{position:relative;display:inline-flex}.device-more-trigger{display:inline-flex;align-items:center}.device-more-trigger:after{content:"";width:6px;height:6px;margin:-3px 1px 0 7px;border-right:1px solid #77879d;border-bottom:1px solid #77879d;transform:rotate(45deg);flex:0 0 6px}.device-more-menu{position:absolute;right:0;top:26px;z-index:20;width:132px;max-width:calc(100vw - 32px);padding:4px;background:#fff;border:1px solid #dce4ee;border-radius:6px;box-shadow:0 8px 20px rgba(32,55,84,.16);display:flex;flex-direction:column;align-items:stretch;gap:2px}.device-more-menu[hidden]{display:none}.device-menu-item{display:block;width:100%;height:32px;flex:0 0 32px;padding:0 10px;border:0;border-radius:4px;background:#fff;color:#475569;text-align:left;cursor:pointer;white-space:nowrap}.device-menu-item:hover{background:#f2f7ff;color:#2468e8}.device-menu-item.danger{color:#df4a4a}.device-menu-item:disabled{color:#b7c0cb;background:#fff;cursor:not-allowed}.device-menu-item.local-spc-action:hover{text-decoration:none}.device-menu-item.local-spc-action:after{content:none}
+.org-modal-note{margin:0;color:#64748b;font-size:12px;line-height:1.7}
+.org-node-menu,.device-more-menu{width:132px;padding:4px;border:1px solid #dce4ee;border-radius:6px;background:#fff;box-shadow:0 8px 20px rgba(32,55,84,.16);display:flex;flex-direction:column;align-items:stretch;gap:2px}.org-node-menu button,.device-menu-item{height:32px;flex:0 0 32px;padding:0 10px;border:0;border-radius:4px;background:#fff;color:#475569;text-align:left;cursor:pointer;white-space:nowrap;transition:background-color 160ms ease,color 160ms ease}.org-node-menu button:hover,.device-menu-item:hover{background:#f2f7ff;color:#2468e8}.device-management-workspace button:focus-visible,.management-filters button:focus-visible,.management-filters select:focus-visible,.management-filters input:focus-visible{outline:2px solid #3478f6;outline-offset:2px}@media(prefers-reduced-motion:reduce){.org-node-menu button,.device-menu-item{transition:none}}
+@media(max-width:1180px){.device-management-workspace{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:900px){.management-page[data-page="device-management"] .main{overflow:auto}.management-page[data-page="device-management"] .management-filters{height:auto!important;flex-basis:auto!important}.device-management-workspace{grid-template-columns:1fr;grid-template-rows:230px minmax(520px,1fr);overflow:visible}.device-org-panel{min-height:230px}.device-list-pane{min-height:520px}}
+</style><link rel="stylesheet" href="sidebar-collapse.css"><link rel="stylesheet" href="filter-compact.css"><link rel="stylesheet" href="management-requested-ui.css"><style>body .sidebar,body .app>.top,body [data-device-list-title],body #device-status-filter,body .management-filters .field.status{display:none!important}body .app,body .app>.main{width:100%!important;margin:0!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important}body .app>.main{grid-column:1/-1!important}</style></head>
+<body class="management-page" data-page="device-management">
+<aside class="sidebar"><div class="brand"><div class="mark"><i></i><i></i></div><div><strong>AOI SPC</strong><small>集中管理平台</small></div></div><div class="group nav-label">质量分析</div>
+<nav class="nav">
+<a class="item nav-item" href="01-项目统计首页.html" style="text-decoration:none"><span class="ico nav-icon">◉</span>项目统计</a>
+<a class="item nav-item" href="09-设备质量分析.html" style="text-decoration:none"><span class="ico nav-icon">◇</span>设备分析</a>
+<a class="item nav-item" href="03-缺陷分析.html" style="text-decoration:none"><span class="ico nav-icon">▥</span>缺陷分析</a>
+<a class="item nav-item" href="04-误报分析.html" style="text-decoration:none"><span class="ico nav-icon">⌁</span>误报分析</a>
+<a class="item nav-item" href="04A-不良导出.html" style="text-decoration:none"><span class="ico nav-icon">⇩</span>不良分析</a>
+<a class="item nav-item" href="13-品质预警.html" style="text-decoration:none"><span class="ico nav-icon">⚑</span>告警分析</a>
+<div class="group nav-label">数据管理</div>
+<a class="item nav-item" href="02-单板查询与结果追溯.html" style="text-decoration:none"><span class="ico nav-icon">▤</span>单板查询</a>
+<a class="item nav-item active" href="08-设备与区域管理.html" style="text-decoration:none"><span class="ico nav-icon">▦</span>设备管理</a>
+<a class="item nav-item" href="14-告警管理.html" style="text-decoration:none"><span class="ico nav-icon">⚙</span>告警管理</a>
+<div class="group nav-label">系统管理</div>
+<a class="item nav-item" href="10-用户管理.html" style="text-decoration:none"><span class="ico nav-icon">♟</span>用户管理</a>
+<a class="item nav-item" href="11-角色管理.html" style="text-decoration:none"><span class="ico nav-icon">♧</span>角色管理</a>
+<a class="item nav-item" href="12-个人中心.html" style="text-decoration:none"><span class="ico nav-icon">☻</span>个人中心</a>
+</nav><div class="foot"><div class="avatar">管</div><div><b>admin</b><small>平台管理员</small></div></div></aside>
+<div class="app"><header class="top"><div class="title"><h1>设备管理</h1></div><div class="top-actions"><button class="iconbtn proto-language-btn" title="切换语言">◎</button><button class="iconbtn proto-theme-btn" title="切换外观">☼</button><a class="account-entry" href="12-个人中心.html" title="账号信息"><span class="account-avatar">管</span><span class="account-copy"><b>admin</b><small>平台管理员</small></span><span class="account-chevron">⌄</span></a></div></header>
+<main class="main">
+<section class="panel filters management-filters"><div class="field keyword"><label for="device-keyword">设备名称/SN</label><div class="control search-control"><span>⌕</span><input id="device-keyword" type="text" placeholder="请输入设备名称或SN"></div></div><div class="field status"><label>启用状态</label><div class="control" id="device-status-filter" aria-label="启用状态筛选"><span aria-hidden="true">▦</span><span data-filter-value>请选择设备启用状态</span><span class="chev" aria-hidden="true">⌄</span></div></div><div class="filter-actions"><button class="btn" type="button" data-org-reset>重置</button><button class="btn primary" type="button" data-org-query>查询</button></div></section>
+<section class="device-management-workspace">
+<aside class="panel device-org-panel"><header class="device-org-head"><b>位置分布</b><button class="btn" type="button" data-org-add-node>新增</button></header><div class="device-org-search"><span aria-hidden="true">⌕</span><input type="search" data-org-tree-search aria-label="查询位置" placeholder="请输入位置名称"></div><div class="device-org-tree" data-org-tree aria-label="位置分布树"></div></aside>
+<section class="device-list-pane"><section class="panel management-toolbar"><div class="phead-title"><b data-device-list-title>设备列表 · 区域</b></div><div class="tools"><button class="btn primary" data-proto-action="add-device">新增设备</button></div></section>
+<section class="panel records"><div class="tablebox"><table class="table" data-device-table><thead><tr><th>设备名称</th><th>设备SN</th><th>设备IP</th><th>设备位置</th><th>启用状态</th><th>连接状态</th><th>最后接收数据时间</th><th>创建时间</th><th>更新时间</th><th>操作人</th><th>操作</th></tr></thead><tbody>
+<tr data-org-leaf="line-a1" data-device-sn="SI1020E1112" data-device-name="AOI-01"><td title="AOI-01">AOI-01</td><td title="SI1020E1112">SI1020E1112</td><td>192.168.10.21</td><td>区域A</td><td><button class="status-button" data-proto-action="toggle-device" data-device-status="enabled">启用</button></td><td><span class="runtime-status is-connected" data-device-connection-status>已连接</span></td><td>2026-08-04 14:32:18</td><td>2026-07-28 09:20:14</td><td>2026-08-04 14:20:34</td><td>admin</td><td class="device-action-cell"><div class="device-operation"><button class="action-btn" data-proto-action="edit-device">编辑</button><span class="device-more-wrap"><button class="action-btn device-more-trigger" type="button" data-device-more>更多</button><span class="device-more-menu" hidden><button class="device-menu-item" type="button" data-device-connection-action="disconnect">断开连接</button><button class="device-menu-item danger" type="button" data-proto-action="delete-device" disabled>删除</button></span></span></div></td></tr>
+<tr data-org-leaf="line-b1" data-device-sn="SI1020E1148" data-device-name="AOI-02"><td>AOI-02</td><td>SI1020E1148</td><td>192.168.10.22</td><td>区域B</td><td><button class="status-button" data-proto-action="toggle-device" data-device-status="enabled">启用</button></td><td><span class="runtime-status is-connected" data-device-connection-status>已连接</span></td><td>2026-08-04 14:10:12</td><td>2026-07-29 10:08:35</td><td>2026-08-04 14:18:09</td><td>admin</td><td class="device-action-cell"><div class="device-operation"><button class="action-btn" data-proto-action="edit-device">编辑</button><span class="device-more-wrap"><button class="action-btn device-more-trigger" type="button" data-device-more>更多</button><span class="device-more-menu" hidden><button class="device-menu-item" type="button" data-device-connection-action="disconnect">断开连接</button><button class="device-menu-item danger" type="button" data-proto-action="delete-device" disabled>删除</button></span></span></div></td></tr>
+<tr data-org-leaf="line-c1" data-device-sn="SI1020E1186" data-device-name="AOI-03"><td>AOI-03</td><td>SI1020E1186</td><td>192.168.10.23</td><td>区域C</td><td><button class="status-button off" data-proto-action="toggle-device" data-device-status="disabled">停用</button></td><td><span class="runtime-status" data-device-connection-status>未连接</span></td><td>2026-08-03 22:16:08</td><td>2026-07-30 14:45:21</td><td>2026-08-03 22:16:10</td><td>admin</td><td class="device-action-cell"><div class="device-operation"><button class="action-btn" data-proto-action="edit-device">编辑</button><span class="device-more-wrap"><button class="action-btn device-more-trigger" type="button" data-device-more>更多</button><span class="device-more-menu" hidden><button class="device-menu-item" type="button" data-device-connection-action="reconnect" disabled title="请先启用设备">重新连接</button><button class="device-menu-item danger" type="button" data-proto-action="delete-device">删除</button></span></span></div></td></tr>
+<tr data-org-leaf="line-d1" data-device-sn="SI1020E1206" data-device-name="AOI-04" data-reconnect-failure-reason="timeout"><td>AOI-04</td><td>SI1020E1206</td><td>192.168.10.24</td><td>区域D</td><td><button class="status-button" data-proto-action="toggle-device" data-device-status="enabled">启用</button></td><td><span class="runtime-status" data-device-connection-status>未连接</span></td><td>2026-08-04 12:58:16</td><td>2026-08-01 16:12:39</td><td>2026-08-04 14:10:52</td><td>admin</td><td class="device-action-cell"><div class="device-operation"><button class="action-btn" data-proto-action="edit-device">编辑</button><span class="device-more-wrap"><button class="action-btn device-more-trigger" type="button" data-device-more>更多</button><span class="device-more-menu" hidden><button class="device-menu-item" type="button" data-device-connection-action="reconnect">重新连接</button><button class="device-menu-item danger" type="button" data-proto-action="delete-device" disabled>删除</button></span></span></div></td></tr>
+</tbody></table></div><div class="pager"><span data-device-total>共 4 条</span><span>‹　1　›　　10 条/页</span></div></section></section>
+</section></main></div><link rel="stylesheet" href="metric-appearance.css"><script src="metric-appearance.js"></script><script src="spc-prototype-github.js"></script><script>
+(function(){
+  const workspace=document.querySelector('.device-management-workspace');
+  if(!workspace)return;
+  const tree=document.querySelector('[data-org-tree]');
+  const table=document.querySelector('[data-device-table]');
+  const tbody=table.tBodies[0];
+  let rows=Array.from(tbody.querySelectorAll('tr[data-org-leaf]'));
+  const keyword=document.getElementById('device-keyword');
+  const status=document.getElementById('device-status-filter');
+  const title=document.querySelector('[data-device-list-title]');
+  const total=document.querySelector('[data-device-total]');
+  let selectedId='root';
+  let openMenuId='';
+  let idSeed=1;
+  const nodes=[
+    {id:'root',parentId:null,level:-1,name:'全部位置',expanded:true},
+    {id:'area-a',parentId:'root',level:0,name:'区域A',expanded:true},{id:'line-a1',parentId:'area-a',level:1,name:'产线A1',expanded:true},
+    {id:'area-b',parentId:'root',level:0,name:'区域B',expanded:true},{id:'line-b1',parentId:'area-b',level:1,name:'产线B1',expanded:true},
+    {id:'area-c',parentId:'root',level:0,name:'区域C',expanded:true},{id:'line-c1',parentId:'area-c',level:1,name:'产线C1',expanded:true},
+    {id:'area-d',parentId:'root',level:0,name:'区域D',expanded:true},{id:'line-d1',parentId:'area-d',level:1,name:'产线D1',expanded:true}
+  ];
+  const byId=id=>nodes.find(node=>node.id===id);
+  const children=id=>nodes.filter(node=>node.parentId===id);
+  const descendants=id=>{const result=[];children(id).forEach(child=>{result.push(child,...descendants(child.id));});return result;};
+  const leafIds=id=>{const node=byId(id);return node?[id,...children(id).flatMap(child=>leafIds(child.id))]:[];};
+  const deviceCount=id=>{const leaves=new Set(leafIds(id));return rows.filter(row=>leaves.has(row.dataset.orgLeaf)).length;};
+  const escapeHtml=value=>String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+  window.getSPCDeviceOrganizationLeaves=()=>nodes.filter(node=>!children(node.id).length||rows.some(row=>row.dataset.orgLeaf===node.id)).map(node=>({id:node.id,name:node.name,parentName:byId(node.parentId)?.name||''}));
+  window.getSPCDeviceOrganizationOptions=()=>nodes.map(node=>{
+    const names=[];let current=node;
+    while(current){names.unshift(current.name);current=byId(current.parentId);}
+    return {id:node.id,parentId:node.parentId,name:node.name,path:names.join(' / ')};
+  });
+  window.addSPCDeviceToOrganization=device=>{
+    const target=byId(device.nodeId);
+    const template=rows[0];
+    if(!target||!template)return false;
+    const row=template.cloneNode(true);
+    row.style.display='';row.dataset.orgLeaf=target.id;row.dataset.deviceSn=device.sn;row.dataset.deviceName=device.name;
+    const cells=Array.from(row.cells).filter(cell=>!cell.classList.contains('sequence-cell'));
+    [device.name,device.sn,device.ip].forEach((value,index)=>{cells[index].textContent=value;cells[index].title=value;});
+    const statusButton=row.querySelector('[data-device-status]');
+    statusButton.dataset.deviceStatus=device.enabled?'enabled':'disabled';
+    statusButton.textContent=device.enabled?'启用':'停用';
+    statusButton.classList.toggle('off',!device.enabled);
+    const connection=row.querySelector('[data-device-connection-status]');
+    connection.className='runtime-status';connection.textContent='未连接';
+    cells[6].textContent='—';
+    const now=new Date().toLocaleString('sv-SE').replace('T',' ');
+    cells[7].textContent=now;cells[8].textContent=now;cells[9].textContent='admin';
+    tbody.appendChild(row);rows=Array.from(tbody.querySelectorAll('tr[data-org-leaf]'));
+    syncConnectionAction(row);selectedId=target.id;openMenuId='';renderTree();applyFilters();
+    return true;
+  };
+  window.moveSPCDeviceToOrganization=(row,nodeId)=>{
+    const target=byId(nodeId);
+    if(!row||!target)return false;
+    row.dataset.orgLeaf=target.id;
+    selectedId=target.id;openMenuId='';renderTree();applyFilters();
+    return true;
+  };
+
+  function renderTree(){
+    rows.forEach(row=>{
+      let area=byId(row.dataset.orgLeaf);while(area&&area.level>0)area=byId(area.parentId);
+      const dataCells=Array.from(row.cells).filter(cell=>!cell.classList.contains('sequence-cell'));
+      if(area&&dataCells[3])dataCells[3].textContent=area.name;
+    });
+    const term=document.querySelector('[data-org-tree-search]').value.trim().toLowerCase();
+    const matches=node=>!term||node.name.toLowerCase().includes(term)||children(node.id).some(matches);
+    const renderNode=(node,depth)=>{
+      const childNodes=children(node.id);
+      const isLeaf=!childNodes.length;
+      const menu=node.id==='root'?'':'<button type="button" data-node-action="edit">编辑</button><button class="danger" type="button" data-node-action="delete">删除</button>';
+      let html='<div class="org-tree-row'+(selectedId===node.id?' is-active':'')+'" style="--org-depth:'+depth+'" data-org-node="'+node.id+'"><button class="org-tree-toggle '+(isLeaf?'is-leaf':node.expanded?'':'is-collapsed')+'" type="button" data-node-toggle aria-label="'+(node.expanded?'收起':'展开')+'"></button><span class="org-tree-name">'+escapeHtml(node.name)+'</span>'+(menu?'<button class="org-tree-more" type="button" data-node-more aria-label="节点操作">节点操作</button>':'')+(openMenuId===node.id&&menu?'<div class="org-node-menu">'+menu+'</div>':'')+'</div>';
+      if(node.expanded||term)childNodes.filter(matches).forEach(child=>{html+=renderNode(child,depth+1);});
+      return html;
+    };
+    tree.innerHTML=renderNode(byId('root'),0);
+  }
+  document.querySelector('[data-org-tree-search]').addEventListener('input',renderTree);
+
+  function nodePath(id){
+    const parts=[];let current=byId(id);
+    while(current&&current.id!=='root'){parts.unshift(current.name);current=byId(current.parentId);}
+    return parts.length?parts.join(' / '):byId('root').name;
+  }
+
+  function applyFilters(){
+    const allowed=new Set(leafIds(selectedId));
+    const query=keyword.value.trim().toLowerCase();
+    let visible=0;
+    rows.forEach(row=>{
+      const state=row.querySelector('[data-device-status]')?.dataset.deviceStatus||'';
+      const matchesTree=allowed.has(row.dataset.orgLeaf);
+      const matchesKeyword=!query||(row.dataset.deviceSn+' '+row.dataset.deviceName).toLowerCase().includes(query);
+      const selectedStatus=status.dataset.selected||status.querySelector('[data-filter-value]').textContent.trim();
+      const selectedState=selectedStatus==='启用'?'enabled':selectedStatus==='停用'?'disabled':'all';
+      const matchesStatus=selectedState==='all'||state===selectedState;
+      const isVisible=matchesTree&&matchesKeyword&&matchesStatus;
+      row.style.display=isVisible?'':'none';
+      if(isVisible)visible++;
+    });
+    title.textContent='设备列表 · '+nodePath(selectedId);
+    total.textContent='共 '+visible+' 条';
+  }
+
+  function showToast(message){
+    window.SPCPrototype.toast(message,'info');
+  }
+
+  function openOrgModal(titleText,bodyHtml,confirmLabel,onConfirm){
+    return window.SPCPrototype.openModal(titleText,bodyHtml,confirmLabel,onConfirm);
+  }
+
+  function closeDeviceMenus(exceptMenu){
+    document.querySelectorAll('.device-more-menu').forEach(menu=>{if(menu!==exceptMenu)menu.hidden=true;});
+  }
+
+  function syncConnectionAction(row){
+    const action=row&&row.querySelector('[data-device-connection-action]');
+    const statusButton=row&&row.querySelector('[data-device-status]');
+    const connection=row&&row.querySelector('[data-device-connection-status]');
+    if(!action||!statusButton||!connection)return;
+    const enabled=statusButton.dataset.deviceStatus==='enabled';
+    const connected=connection.classList.contains('is-connected');
+    action.disabled=!enabled;
+    action.title=enabled?'':'请先启用设备';
+    action.dataset.deviceConnectionAction=connected?'disconnect':'reconnect';
+    action.textContent=connected?'断开连接':'重新连接';
+  }
+
+  function setConnectionState(action,connected){
+    const row=action.closest('tr');
+    const connection=row&&row.querySelector('[data-device-connection-status]');
+    if(!row||!connection)return;
+    connection.textContent=connected?'已连接':'未连接';
+    connection.className='runtime-status'+(connected?' is-connected':'');
+    syncConnectionAction(row);
+    showToast((row.dataset.deviceName||'设备')+(connected?'已重新连接':'已断开连接'));
+  }
+
+  function reconnectDevice(action,isRetry=false){
+    const row=action.closest('tr');
+    const connection=row&&row.querySelector('[data-device-connection-status]');
+    if(!row||!connection||row.querySelector('[data-device-status]')?.dataset.deviceStatus!=='enabled')return;
+    action.disabled=true;
+    setTimeout(()=>{
+      if(!row.isConnected)return;
+      if(isRetry){setConnectionState(action,true);return;}
+      action.disabled=false;
+      const reason=row.dataset.reconnectFailureReason==='timeout'?'连接超时':'连接失败';
+      openOrgModal('连接失败','<p style="margin:0;color:#475569;line-height:1.7">'+reason+'，请重试。</p>','重试',()=>reconnectDevice(action,true));
+    },650);
+  }
+
+  function openAddNode(){
+    const parents=nodes.filter(node=>node.level<3);
+    const backdrop=openOrgModal('新增节点','<div class="proto-field"><label>节点名称</label><input data-org-name maxlength="30" placeholder="请输入节点名称"></div><div class="proto-field"><label>上一级</label><div class="proto-org-picker"><input type="hidden" data-device-org-node><button class="proto-org-trigger is-placeholder" type="button" data-device-org-trigger aria-expanded="false"><span>请选择上一级位置</span><span aria-hidden="true">⌄</span></button><div class="proto-org-tree" data-device-org-tree role="tree" hidden></div></div></div>','新增',modal=>{
+      const name=modal.querySelector('[data-org-name]').value.trim();
+      const parent=byId(modal.querySelector('[data-device-org-node]').value);
+      if(!name){showToast('请输入节点名称');return false;}
+      if(!parent||parent.level>=3){showToast('位置分布最多支持 5 个层级');return false;}
+      if(nodes.some(node=>node.parentId===parent.id&&node.name===name)){showToast('同一上级节点下已存在该名称');return false;}
+      const id='org-node-'+Date.now()+'-'+idSeed++;
+      nodes.push({id,parentId:parent.id,level:parent.level+1,name,expanded:true});
+      let ancestor=parent;while(ancestor){ancestor.expanded=true;ancestor=byId(ancestor.parentId);}
+      selectedId=id;openMenuId='';renderTree();applyFilters();showToast('节点已新增');
+    });
+    backdrop.querySelector('.proto-modal').classList.add('proto-org-node-modal');
+    const setParent=window.SPCPrototype.bindDeviceOrganizationSelector(backdrop,parents.map(node=>node.id));
+    setParent(parents.some(node=>node.id===selectedId)?selectedId:'root');
+  }
+
+  function editNode(node){
+    const branchIds=new Set([node.id,...descendants(node.id).map(item=>item.id)]);
+    const branchDepth=Math.max(0,...descendants(node.id).map(item=>item.level-node.level));
+    const parents=nodes.filter(item=>!branchIds.has(item.id)&&item.level+1+branchDepth<=3);
+    const backdrop=openOrgModal('编辑节点','<div class="proto-field"><label>节点名称</label><input data-org-name maxlength="30" value="'+escapeHtml(node.name)+'" placeholder="请输入节点名称"></div><div class="proto-field"><label>设备位置</label><div class="proto-org-picker"><input type="hidden" data-device-org-node><button class="proto-org-trigger is-placeholder" type="button" data-device-org-trigger aria-expanded="false"><span>请选择设备位置</span><span aria-hidden="true">⌄</span></button><div class="proto-org-tree" data-device-org-tree role="tree" hidden></div></div></div>','保存',modal=>{
+      const name=modal.querySelector('[data-org-name]').value.trim();
+      const parent=byId(modal.querySelector('[data-device-org-node]').value);
+      if(!name){showToast('请输入节点名称');return false;}
+      if(!parent||branchIds.has(parent.id)){showToast('请选择有效的设备位置');return false;}
+      if(parent.level+1+branchDepth>3){showToast('位置分布最多支持 5 个层级');return false;}
+      if(nodes.some(item=>item.id!==node.id&&item.parentId===parent.id&&item.name===name)){showToast('同一位置下已存在该名称');return false;}
+      const levelDelta=parent.level+1-node.level;
+      node.name=name;node.parentId=parent.id;
+      [node,...descendants(node.id)].forEach(item=>{item.level+=levelDelta;});
+      let ancestor=parent;while(ancestor){ancestor.expanded=true;ancestor=byId(ancestor.parentId);}
+      openMenuId='';renderTree();applyFilters();showToast('节点信息已更新');
+    });
+    backdrop.querySelector('.proto-modal').classList.add('proto-org-node-modal');
+    const setParent=window.SPCPrototype.bindDeviceOrganizationSelector(backdrop,parents.map(item=>item.id));
+    setParent(node.parentId);
+  }
+
+  function deleteNode(node){
+    if(children(node.id).length){showToast('该节点下仍有子节点，不能删除');return;}
+    if(deviceCount(node.id)>0){showToast('该节点已关联设备，不能删除');return;}
+    openOrgModal('删除节点','<p style="margin:0;color:#475569;line-height:1.7">确认删除“'+escapeHtml(node.name)+'”吗？</p>','删除',()=>{
+      const index=nodes.findIndex(item=>item.id===node.id);if(index>=0)nodes.splice(index,1);
+      if(selectedId===node.id)selectedId=node.parentId||'root';
+      openMenuId='';renderTree();applyFilters();showToast('节点已删除');
+    });
+  }
+
+  workspace.addEventListener('click',event=>{
+    const moreButton=event.target.closest('[data-device-more]');
+    if(moreButton){event.preventDefault();event.stopPropagation();const menu=moreButton.parentElement.querySelector('.device-more-menu');const willOpen=menu.hidden;closeDeviceMenus(menu);menu.hidden=!willOpen;openMenuId='';renderTree();return;}
+    const connectionAction=event.target.closest('[data-device-connection-action]');
+    if(connectionAction){event.preventDefault();event.stopPropagation();closeDeviceMenus();if(connectionAction.dataset.deviceConnectionAction==='disconnect'){window.SPCPrototype.confirmAction('确认断开连接','断开后平台将暂时无法接收该设备上传的数据，是否继续？',()=>setConnectionState(connectionAction,false));}else reconnectDevice(connectionAction);return;}
+    if(event.target.closest('.device-more-menu [data-proto-action]'))closeDeviceMenus();
+    const addButton=event.target.closest('[data-org-add-node]');
+    if(addButton){event.preventDefault();event.stopPropagation();openAddNode();return;}
+    const row=event.target.closest('[data-org-node]');if(!row)return;
+    event.preventDefault();event.stopPropagation();const node=byId(row.dataset.orgNode);if(!node)return;
+    if(event.target.closest('[data-node-toggle]')){node.expanded=!node.expanded;openMenuId='';renderTree();return;}
+    if(event.target.closest('[data-node-more]')){openMenuId=openMenuId===node.id?'':node.id;renderTree();return;}
+    const action=event.target.closest('[data-node-action]')?.dataset.nodeAction;
+    if(action==='edit'){editNode(node);return;}if(action==='delete'){deleteNode(node);return;}
+    selectedId=node.id;openMenuId='';renderTree();applyFilters();
+  });
+  document.querySelector('.management-filters').addEventListener('click',event=>{
+    if(event.target.closest('[data-org-reset]')){event.preventDefault();event.stopPropagation();keyword.value='';delete status.dataset.selected;status.querySelector('[data-filter-value]').textContent='请选择设备启用状态';selectedId='root';renderTree();applyFilters();return;}
+    if(event.target.closest('[data-org-query]')){event.preventDefault();event.stopPropagation();applyFilters();}
+  });
+  keyword.addEventListener('keydown',event=>{if(event.key==='Enter')applyFilters();});
+  document.addEventListener('click',event=>{if(!event.target.closest('.device-more-wrap'))closeDeviceMenus();if(openMenuId&&!event.target.closest('[data-org-node]')){openMenuId='';renderTree();}});
+  rows.forEach(syncConnectionAction);renderTree();applyFilters();
+  new MutationObserver(mutations=>{mutations.forEach(mutation=>syncConnectionAction(mutation.target.closest('tr')));}).observe(tbody,{attributes:true,subtree:true,attributeFilter:['data-device-status']});
+  new MutationObserver(()=>{rows=Array.from(tbody.querySelectorAll('tr[data-org-leaf]'));renderTree();applyFilters();}).observe(tbody,{childList:true});
+})();
+</script><script src="sidebar-collapse.js"></script><link rel="stylesheet" href="metric-scope.css"><script src="metric-scope.js"></script><link rel="stylesheet" href="list-filter-placement.css"><script src="list-filter-placement.js"></script><script src="runtime-nav-order.js"></script><link rel="stylesheet" href="unified-select.css"><script src="unified-select.js"></script><link rel="stylesheet" href="combo-layout.css?v=20261020-menu-position"><script src="combo-data.js"></script><script src="combo-layout.js?v=20261020-move-menu"></script><link rel="stylesheet" href="radar-config.css"><script src="radar-config.js"></script><link rel="stylesheet" href="page-time-filter.css"><script src="page-time-filter.js"></script><link rel="stylesheet" href="chart-tooltips.css"><script src="chart-tooltips.js"></script><script src="device-connection-only.js"></script><script src="device-databases.js"></script><script src="device-connection-switch.js"></script></body></html>
