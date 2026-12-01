@@ -247,4 +247,7 @@
 .version-parameter-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border-bottom:1px solid var(--color-border)}
 .version-parameter-tools [role=group]{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .version-parameter-tools [data-param-position]{font-size:12px;color:var(--color-muted)}
+.version-parameter-tools .version-param-arrow{min-width:32px;padding-inline:6px}
+.version-param-arrow svg{width:14px;height:14px;stroke:currentColor;fill:none}
+.version-param-arrow[data-step="-1"] svg{transform:rotate(180deg)}
 .version-parameter-group .version-current-parameter{background:var(--color-primary-soft);box-shadow:inset 3px 0 var(--color-primary)}

@@ -408,7 +408,7 @@
   const parameterTabs=[...content.querySelectorAll('[data-group]')];
   const parameterTools=document.createElement('div');
   parameterTools.className='version-parameter-tools';
-  parameterTools.innerHTML='<div role="group" aria-label="参数范围"><button type="button" class="btn" data-scope="all">查看全部参数</button><button type="button" class="btn" data-scope="changed">查看更新参数</button></div><div role="group" aria-label="参数定位"><button type="button" class="btn" data-step="-1">上一项</button><button type="button" class="btn" data-step="1">下一项</button><span data-param-position aria-live="polite"></span></div>';
+  parameterTools.innerHTML='<div role="group" aria-label="参数范围"><button type="button" class="btn" data-scope="all">全部参数</button><button type="button" class="btn" data-scope="changed">更新参数</button></div><div role="group" aria-label="参数定位"><button type="button" class="btn version-param-arrow" data-step="-1" aria-label="上一项参数" title="上一项参数"><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button type="button" class="btn version-param-arrow" data-step="1" aria-label="下一项参数" title="下一项参数"><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></button><span data-param-position aria-live="polite"></span></div>';
   const values=content.querySelector('.version-part-values');
   values.before(parameterTools);
   const category=field=>field.group||'基本参数';
@@ -499,7 +499,7 @@
    view.dialog=openVersionDialog(heading,content,trigger,'version-part-workspace');
    const partTools=document.createElement('div');
    partTools.className='version-part-navigation';
-   partTools.innerHTML='<button type="button" class="btn" data-part-step="-1">查看上一个料号</button><button type="button" class="btn" data-part-step="1">查看下一个料号</button>';
+   partTools.innerHTML='<button type="button" class="btn" data-part-step="-1" aria-label="上一个料号">上一个</button><button type="button" class="btn" data-part-step="1" aria-label="下一个料号">下一个</button>';
    view.dialog.querySelector('header button').before(partTools);
   }else{
    const layout=view.dialog.querySelector('.version-part-layout');
