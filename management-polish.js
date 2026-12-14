@@ -8,24 +8,30 @@ function openVersionPartDetail(version,part,type,trigger,view){
   .flatMap(record=>record.items||[]).filter(item=>samePart(item)&&item.after):[];
  const example=examples.find(item=>item.parameterDetails?.length)||examples[0];
  const rollback=version.rollbackItems?.find(samePart);
- const before={},after={};
- for(const change of buildVersionChangeRows(version).filter(samePart)){
-  const key=change.item==='器件框'?'frame':change.item;
-  if(change.before!=null&&change.before!=='—')before[key]=change.before;
-  if(change.after!=null&&change.after!=='—')after[key]=change.after;
- }
  const item={
   ...approved,part,type,
-  before:type==='新增'?null:(rollback?.before??approved?.before??before),
+  before:type==='新增'?null:(rollback?.before??approved?.before),
   after:type==='删除'?null:(rollback?.after??approved?.after??{
-   ...example?.after,...after,package:versionPartPackage(version,part),partId:part
+   ...example?.after,package:versionPartPackage(version,part),partId:part
   })
  };
- if(example?.parameterDetails){
-  item.parameterDetails=example.parameterDetails.map(field=>({
-   ...field,before:null,after:field.id==='package'?versionPartPackage(version,part):field.after
-  }));
-  if(after.frame)item.parameterDetails.push({id:'release-frame',name:'器件框尺寸',group:'基本参数',path:'器件框',before:null,after:after.frame});
+ if(!approved&&!rollback){
+  item.before=item.after;
+  if(example?.parameterDetails)item.parameterDetails=example.parameterDetails.map(field=>{
+   const value=field.id==='package'?versionPartPackage(version,part):field.after;
+   return {...field,before:value,after:value};
+  });
+  const normalize=value=>value==null||value==='—'||value==='未记录'?null:value;
+  const parameters=new Map();
+  for(const {parameter} of buildVersionChangeRows(version).filter(samePart)){
+   if(!parameter)continue;
+   const {name,before,after}=parameter;
+   const field=approvalParameterSchema.find(field=>field.id===name||field.name===name);
+   const id=field?.id||(/^(器件框|器件框尺寸|frame)$/.test(name)?'frame':name);
+   parameters.set(id,{id,name:id==='frame'?'器件框尺寸':name,path:id==='frame'?'器件框':undefined,
+    group:/阈值|偏移|误差/.test(name)?'阈值调整':'基本参数',...field,before:normalize(before),after:normalize(after)});
+  }
+  item.versionParameters=[...parameters.values()];
  }
  if(!view){
   const library=controlLibraryRows().find(row=>libraryKey(row.library)===libraryKey(version.library));

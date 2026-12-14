@@ -122,6 +122,24 @@
   const dialog=document.createElement('dialog');activeDialog=dialog;dialog.className='approval-detail-dialog ad-workspace ad-vertical-workspace';
   dialog.innerHTML='<header class="dialog__header"><div><strong data-title></strong><div class="ad-meta" data-meta hidden></div></div><button type="button" class="btn" data-close aria-label="关闭变更对比">×</button></header><div class="ad-toolbar"><button class="btn" data-prev>上一条申请</button><button class="btn" data-next>下一条申请</button><span class="ad-position"></span></div><div class="ad-body"><section class="ad-visual"><div class="ad-toolbar"><button class="btn" data-mode="rgb">RGB 图</button><button class="btn" data-mode="white">白图</button><button class="btn" data-layout>叠加对比</button><button class="btn" data-zoom="-1" aria-label="缩小">−</button><button class="btn" data-zoom="1" aria-label="放大">＋</button><button class="btn" data-reset>重置视图</button></div><div class="ad-images">'+['before','after'].map(side=>'<figure data-side="'+side+'"><figcaption>'+(side==='before'?'修改前 · 橙色虚线':'修改后 · 蓝色实线')+'</figcaption><div class="ad-viewport"><div class="ad-canvas"><img alt="'+(side==='before'?'修改前':'修改后')+'器件图"><div data-boxes></div></div><div class="ad-empty" hidden>无器件图</div></div></figure>').join('')+'</div></section><section class="ad-params"><div class="ad-toolbar"><button class="btn" data-only>仅看变更</button><button class="btn" data-all>全部参数</button></div><div data-parameters></div></section></div><footer class="ad-footer"><span data-status></span><input class="field ad-opinion" data-opinion placeholder="审批意见（可选，随当前节点审批记录保存）" aria-label="审批意见"><button class="btn" data-reject>驳回</button><button class="btn btn--primary" data-approve>通过</button></footer>';
   const q=selector=>dialog.querySelector(selector);
+  dialog.classList.add('ad-comparison-workspace');
+  const header=q('.dialog__header');
+  const context=header.firstElementChild;
+  context.className='ad-review-context';
+  if(!record.rollbackCompare){
+   const status=document.createElement('span');
+   status.className=statusClass(record.status);
+   status.textContent=document.querySelector('#requestDetail .aggregate-topbar .status')?.textContent||statusText(record.status)||'';
+   context.querySelector('[data-title]').after(status);
+  }
+  const caption=document.createElement('strong');
+  caption.textContent=record.rollbackCompare?'数据回滚':'审批详情';
+  header.prepend(caption);
+  header.after(context);
+  const close=q('[data-close]');
+  close.textContent='‹';
+  close.setAttribute('aria-label',record.rollbackCompare?'返回器件库':'返回审批列表');
+  header.prepend(close);
   const tabs=document.createElement('div');tabs.className='ad-tabs';tabs.setAttribute('role','tablist');tabs.innerHTML=['image','basic','threshold'].map(key=>'<button type="button" class="ad-tab" role="tab" data-tab="'+key+'"></button>').join('');q('.ad-body').before(tabs);
   const navigation=q('[data-prev]').parentElement;navigation.classList.add('ad-part-navigation');tabs.append(navigation);
   q('.ad-visual').id='ad-image-panel';q('.ad-params').id='ad-parameter-panel';
@@ -129,7 +147,7 @@
   tabs.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>switchTab(b.dataset.tab);b.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const keys=['image','basic','threshold'],next=keys[(keys.indexOf(activeTab)+(e.key==='ArrowRight'?1:2))%3];switchTab(next);tabs.querySelector('[data-tab="'+next+'"]').focus()}}});
 
   if(record.rollbackCompare){
-   const versions=document.createElement('label');versions.className='ad-rollback-version';versions.textContent='';const select=document.createElement('select');select.className='select';select.setAttribute('aria-label','对比可恢复版本');
+   const versions=document.createElement('div');versions.className='ad-rollback-version';const select=document.createElement('select');select.className='select';select.setAttribute('aria-label','对比可恢复版本');
    const renderVersions=()=>{
     const {sources,selected}=record.rollbackCompare;
     select.replaceChildren(...sources.map((source,n)=>new Option(source.version,n)));select.value=selected;
@@ -183,7 +201,19 @@
    const versionPicker=q('.ad-rollback-version');let scroll=q('.ad-vertical-scroll');if(!scroll){scroll=document.createElement('div');scroll.className='ad-vertical-scroll';q('.ad-body').append(scroll)}scroll.replaceChildren();
    ['before','after'].forEach((side,n)=>{
     const section=document.createElement('section');section.className='ad-vertical-side ad-paired-side';section.dataset.verticalSide=side;
-    const title=document.createElement('h2');title.textContent=record.rollbackCompare?(side==='before'?'当前版本 · '+record.baseVersion:'历史版本'):side==='before'?'变更前':'变更后';section.append(title);if(record.rollbackCompare&&side==='after'){const versions=versionPicker;if(versions){section.append(versions);dialog.classList.add('ad-history-local')}}
+    const title=document.createElement('h2');title.textContent=record.rollbackCompare?(side==='before'?'当前版本 · '+record.baseVersion:'历史版本'):side==='before'?'变更前':'变更后';
+    if(!record.rollbackCompare){
+     const versionLabel=document.createElement('small');
+     versionLabel.textContent=side==='before'?'原始版本':'当前版本';
+     title.append(versionLabel);
+    }
+    if(side==='after'&&versionPicker){
+     const header=document.createElement('header');
+     header.className='ad-history-heading';
+     header.append(title,versionPicker);
+     section.append(header);
+     dialog.classList.add('ad-history-local');
+    }else section.append(title);
     const layout=document.createElement('div');layout.className='ad-paired-layout';layout.append(figures[n]);
     const params=document.createElement('div');params.className='ad-paired-params';const nav=document.createElement('div');nav.className='ad-paired-tabs';nav.setAttribute('role','tablist');
     for(const key of ['basic','threshold']){const button=document.createElement('button');button.type='button';button.className='ad-tab';button.dataset.pairedTab=key;button.setAttribute('role','tab');button.textContent=key==='basic'?'基本参数':'阈值调整';button.onclick=()=>{pairedTab=key;syncPairedTabs()};nav.append(button)}params.append(nav);
@@ -292,7 +322,11 @@
   }
   function show(){
    const item=itemNow(),row=rows[index],all=fields(item);zoom=1;pan={x:0,y:0};selectedBox=null;diffIndex=-1;
-   q('[data-title]').textContent=record.rollbackCompare?'数据回滚':record.library;q('[data-meta]').textContent=record.library+' · 基准 '+(record.baseVersion||'—')+' · '+(item.approvalScope||item.device||'适用范围未记录');q('.ad-position').textContent=(index+1)+' / '+rows.length+' 条申请';q('[data-prev]').disabled=index===0;q('[data-next]').disabled=index===rows.length-1;q('[data-opinion]').value=item.reviewDraftOpinion||'';
+   q('[data-title]').textContent=record.rollbackCompare?record.library+' · '+record.baseVersion:record.library;
+   const meta=q('[data-meta]');
+   meta.hidden=false;
+   meta.textContent='当前料号 '+[item.part,item.applicant,item.type].filter(Boolean).join(' · ');
+   q('.ad-position').textContent=(index+1)+' / '+rows.length+' 条申请';q('[data-prev]').disabled=index===0;q('[data-next]').disabled=index===rows.length-1;q('[data-opinion]').value=item.reviewDraftOpinion||'';
    document.querySelector('#requestDetail .rollback-image-current')?.classList.remove('rollback-image-current');row.classList.add('rollback-image-current');row.scrollIntoView({block:'center',inline:'nearest'});drawRail();
    const counts={basic:all.filter(f=>f.group!=='阈值调整'&&f.changed).length,threshold:all.filter(f=>f.group==='阈值调整'&&f.changed).length};
    tabs.querySelector('[data-tab=image]').textContent='器件图对比';tabs.querySelector('[data-tab=basic]').textContent='基本参数';tabs.querySelector('[data-tab=threshold]').textContent='阈值调整';
@@ -313,6 +347,10 @@
   dialog.onclose=()=>{activeDialog=null;dialog.remove();rows[index].scrollIntoView({block:'nearest'});rows[index].querySelector('.approval-summary button')?.focus({preventScroll:true})};document.body.append(dialog);dialog.showModal();show();
   const tools=document.createElement('div');tools.className='ad-vertical-tools';tools.append(...q('.ad-visual > .ad-toolbar').children);q('.ad-body').before(tools);
   verticalReady=true;buildVertical();
+  const comparisonCaption=document.createElement('strong');
+  comparisonCaption.className='ad-review-caption';
+  comparisonCaption.textContent='变更对比';
+  tools.prepend(comparisonCaption);
   if(!record.rollbackCompare){
    const reviewTools=document.createElement('div');reviewTools.className='ad-review-tools';
    reviewTools.innerHTML='<div class="ad-review-scope" role="group" aria-label="对比内容"><button type="button" class="btn" data-review-scope="all">全部内容</button><button type="button" class="btn" data-review-scope="changed">仅看变更</button></div><div class="ad-review-navigation" role="group" aria-label="变更项定位"><button type="button" class="btn" data-change-prev>上一项变更</button><button type="button" class="btn" data-change-next>下一项变更</button><span data-change-position aria-live="polite"></span></div>';
@@ -404,7 +442,15 @@
    }
    zoom.onclick=()=>openVersionImagePreview(imageSources,title,zoom,button.dataset.image);
   }
-  const parameters=item.type==='删除'?[]:fields(item).filter(field=>field.after!=null&&field.after!=='—');
+  const recordedFields=new Map(fields(item).map(field=>[field.id,field]));
+  for(const field of item.versionParameters||[])recordedFields.set(field.id,{...field,changed:!same(field.before,field.after)});
+  const schemaIds=new Set(approvalParameterSchema.map(field=>field.id));
+  const parameters=item.type==='删除'?[]:[
+   ...approvalParameterSchema.map(field=>({...field,...recordedFields.get(field.id)})),
+   ...[...recordedFields.values()].filter(field=>!schemaIds.has(field.id))
+  ];
+  const hasRecordedValue=value=>value!=null&&value!=='—'&&value!=='未记录';
+  const isUpdated=field=>field.changed&&(hasRecordedValue(field.before)||hasRecordedValue(field.after));
   const parameterTabs=[...content.querySelectorAll('[data-group]')];
   const parameterTools=document.createElement('div');
   parameterTools.className='version-parameter-tools';
@@ -412,7 +458,7 @@
   const values=content.querySelector('.version-part-values');
   values.before(parameterTools);
   const category=field=>field.group||'基本参数';
-  const available=()=>parameters.filter(field=>view.scope!=='changed'||field.changed)
+  const available=()=>parameters.filter(field=>view.scope!=='changed'||isUpdated(field))
    .sort((a,b)=>Number(category(a)==='阈值调整')-Number(category(b)==='阈值调整'));
   let currentParameter=null;
   function showParameters(button){
@@ -437,8 +483,13 @@
     if(!groups.has(heading))groups.set(heading,[]);
     groups.get(heading).push(field);
    }
-   content.querySelector('.version-part-values').innerHTML=rows.length
-    ? [...groups].map(([heading,fields])=>'<section class="version-parameter-group"><h3>'+esc(heading)+'</h3><dl>'+fields.map(field=>'<div'+(field===currentParameter?' class="version-current-parameter" aria-current="true"':'')+'><dt>'+esc(field.name)+'</dt><dd>'+esc(format(field.after))+'</dd></div>').join('')+'</dl></section>').join('')
+   values.innerHTML=rows.length
+    ? [...groups].map(([heading,fields])=>'<section class="version-parameter-group"><h3>'+esc(heading)+'</h3><dl>'+fields.map(field=>{
+     const updated=isUpdated(field),current=field===currentParameter;
+     const className=[updated?'version-updated-parameter':'',current?'version-current-parameter':''].filter(Boolean).join(' ');
+     const value=hasRecordedValue(field.after)?format(field.after):'未记录';
+     return '<div class="'+className+'"'+(current?' aria-current="true"':'')+'><dt>'+esc(field.name)+(updated?' <span class="version-parameter-update-label">已更新</span>':'')+'</dt><dd>'+esc(value)+'</dd></div>';
+    }).join('')+'</dl></section>').join('')
     : '<div class="empty-state">'+(view.scope==='changed'?'该类别没有更新参数':'暂无该类别的参数记录')+'</div>';
    const current=values.querySelector('.version-current-parameter');
    if(current)values.scrollTop=current.getBoundingClientRect().top-values.getBoundingClientRect().top;
@@ -499,7 +550,7 @@
    view.dialog=openVersionDialog(heading,content,trigger,'version-part-workspace');
    const partTools=document.createElement('div');
    partTools.className='version-part-navigation';
-   partTools.innerHTML='<button type="button" class="btn" data-part-step="-1" aria-label="上一个料号">上一个</button><button type="button" class="btn" data-part-step="1" aria-label="下一个料号">下一个</button>';
+   partTools.innerHTML='<button type="button" class="btn version-part-arrow" data-part-step="-1" aria-label="上一个料号" title="上一个料号"><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></button><button type="button" class="btn version-part-arrow" data-part-step="1" aria-label="下一个料号" title="下一个料号"><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></button>';
    view.dialog.querySelector('header button').before(partTools);
   }else{
    const layout=view.dialog.querySelector('.version-part-layout');

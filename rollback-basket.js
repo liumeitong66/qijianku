@@ -1,5 +1,5 @@
 function attachRollbackBasket(library,candidates,dialog,showPart){
- dialog.querySelector('.ad-part-rail > h3')?.remove();
+ dialog.querySelector('.ad-part-rail > h3').textContent='回滚料号';
  const baseline=library.currentVersion,queue=new Map(),selected=new Set(),esc=escapeDecisionText;
  const packageOf=item=>demoPackageType(item.part,item.current?.packageType,item.current?.package);
   let index=0,visible=[];
@@ -55,9 +55,7 @@ function attachRollbackBasket(library,candidates,dialog,showPart){
   const add=document.createElement('button'),list=document.createElement('button');
   add.type=list.type='button';add.className='btn btn--primary';add.textContent='加入待回滚';
   list.className='btn ad-rollback-list-trigger';
-  const contextRow=dialog.querySelector(':scope > .ad-tabs');
-  const contextTitle=document.createElement('strong');contextTitle.className='ad-rollback-context';contextTitle.textContent=library.library+' · '+baseline;
-  contextRow.removeAttribute('role');contextRow.prepend(contextTitle);contextRow.append(list);
+  dialog.querySelector(':scope > .dialog__header').append(list);
   const count=()=>{list.textContent='待回滚清单（'+queue.size+'）';dialog.querySelector('.rollback-floating-list')?.refresh?.()};count();
   function restore(){dialog.querySelector('[data-vertical-side=after] .ad-rollback-version')?.append(add)}
   restore();dialog.addEventListener('rollback-view-updated',restore);

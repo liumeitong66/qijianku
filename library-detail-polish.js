@@ -1,3 +1,19 @@
+function openLibraryRollbackWorkspace(library){
+ if(!rbAllowed()||!library.currentVersion||library.currentVersion==='—')return;
+ const timeline=rbTimeline(library);
+ const versions=[...new Set([...timeline.values()].flatMap(states=>states.map(state=>state.version))
+  .filter(version=>rbCompare(version,library.currentVersion)<0))]
+  .sort((a,b)=>rbCompare(b,a)).slice(0,5);
+ const at=(states,version)=>states.filter(s=>rbCompare(s.version,version)<=0).at(-1)?.data??null;
+ const candidates=[...timeline].map(([part,states])=>({part,current:at(states,library.currentVersion),sources:versions.map(version=>({version,data:at(states,version)}))})).filter(row=>row.sources.length);let selectedVersion=versions[0];if(!candidates.length){toast('该器件库暂无可对比的历史版本');return}
+ const comparison=index=>{
+  const row=candidates[index];
+  return {library:library.library,currentVersion:library.currentVersion,part:row.part,current:row.current,sources:row.sources,selected:row.sources.findIndex(s=>s.version===selectedVersion),onChange:n=>{selectedVersion=row.sources[n].version}};
+ };
+ const {dialog,showPart}=openRollbackParameterComparison(comparison(0));
+ attachRollbackBasket(library,candidates,dialog,index=>showPart(comparison(index)));
+}
+
 (() => {
  const demoInitialParts=[
   {part:'0603-100NF',package:'CHIP',frame:'24 × 48'},
@@ -45,18 +61,6 @@
    };
    search.oninput=renderUsers;renderUsers();
   }
-  const browse=view.querySelector('#browseControlParts');if(!browse||!rbAllowed())return;
-  const button=document.createElement('button');button.type='button';button.className='btn';button.textContent='数据回滚';browse.before(button);
-  button.onclick=()=>{const timeline=rbTimeline(library);const versions=[...new Set([...timeline.values()].flatMap(states=>states.map(s=>s.version)).filter(v=>rbCompare(v,library.currentVersion)<0))].sort((a,b)=>rbCompare(b,a)).slice(0,5);
-   const at=(states,version)=>states.filter(s=>rbCompare(s.version,version)<=0).at(-1)?.data??null;
-   const candidates=[...timeline].map(([part,states])=>({part,current:at(states,library.currentVersion),sources:versions.map(version=>({version,data:at(states,version)}))})).filter(row=>row.sources.length);let selectedVersion=versions[0];if(!candidates.length){toast('该器件库暂无可对比的历史版本');return}
-   const comparison=index=>{
-    const row=candidates[index];
-    return {library:library.library,currentVersion:library.currentVersion,part:row.part,current:row.current,sources:row.sources,selected:row.sources.findIndex(s=>s.version===selectedVersion),onChange:n=>{selectedVersion=row.sources[n].version}};
-   };
-   const {dialog,showPart}=openRollbackParameterComparison(comparison(0));
-   attachRollbackBasket(library,candidates,dialog,index=>showPart(comparison(index)));
-  };
  };
  if(state.view==='controlLibraryEdit'){const id=sessionStorage.getItem('aoi-control-library-detail-id');const library=controlLibraryRows().find(r=>r.id===id);if(library)showLibraryRecord(library)}
  persistPrototypeState();
