@@ -1,0 +1,30 @@
+#roleManagementView .table th:last-child{width:216px}
+.dialog.role-modal{width:min(540px,96vw);max-width:none;max-height:92vh;display:flex;flex-direction:column;color:#344158;border-radius:8px}
+.dialog.role-menu{width:min(920px,96vw)}
+.role-modal .dialog__header,.role-modal .dialog__footer{display:flex;align-items:center;flex:none;padding:16px 20px;gap:10px;background:white}
+.role-modal .dialog__header{height:auto;justify-content:space-between;font-size:18px;border-bottom:1px solid #dae2ef}
+.role-modal #dialogClose{padding:0;width:30px;height:30px;color:#65768e}
+.role-modal #dialogClose svg{width:16px;height:16px}
+.role-modal .dialog__body{min-height:0;overflow:auto;padding:18px 20px 4px}
+.role-modal .dialog__footer{justify-content:flex-end;border:0}
+.role-modal .dialog__footer .btn{height:36px;font-weight:600;min-width:60px}
+.role-modal .dialog__body>label{display:block;margin:14px 0 6px}
+.role-modal .dialog__body>label:first-child{margin-top:0}
+.role-modal em{color:#f53f3f;font-style:normal}
+.role-modal .field,.role-modal .select{width:100%;height:36px;border-radius:6px}
+.role-modal p{color:#657795;margin:12px 0 0}
+.role-modal #roleDialogError:empty{display:none}
+.role-tabs,.role-tools,.role-options,.role-options label,.role-menu summary{display:flex;align-items:center;gap:8px}
+.role-tabs .btn[aria-pressed=true]{background:#f5f9ff;color:#3475ff;border-color:#3475ff}
+.role-tools,.role-menu details{margin-top:12px;border:1px solid #dae2ef;border-radius:8px;padding:10px 14px;color:#152f51}
+.role-tools{background:#f6f8fb;flex-wrap:wrap;padding:8px 12px}
+.role-tools strong{margin-right:auto}
+.role-menu summary{cursor:pointer;list-style:none;font-weight:600}
+.role-menu summary:before{content:"";width:7px;height:7px;transform:rotate(-45deg);border:solid #667893;border-width:0 2px 2px 0;margin:0 10px 0 3px}
+.role-menu details[open] summary:before{transform:rotate(45deg);margin-top:-4px}
+.role-menu summary span{font-weight:400;color:#657795}
+.role-menu input[type=checkbox]{margin:0;width:15px;height:15px;flex-shrink:0;accent-color:#3475ff}
+.role-options{flex-wrap:wrap;margin:10px 0 2px 30px;gap:10px 20px;color:#40516c;font-size:13px}
+.role-options b{min-width:84px}
+.role-options label{cursor:pointer}
+.role-menu .link-btn:disabled{opacity:.45;cursor:default}

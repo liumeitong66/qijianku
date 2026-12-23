@@ -1,3 +1,16 @@
+const rollbackSampleVersions=['V1.23.0','V1.23.33','V1.23.34','V1.23.35','V2.0.0'];
+function rollbackPreviewSnapshot(part,version,data){
+ const revision=rollbackSampleVersions.indexOf(version);
+ if(data===null||revision<0)return data;
+ return {
+  partId:part,package:demoPackageType(part,data.packageType,data.package),
+  enabled:true,detectExtra:revision===0,polarity:['180°'],
+  offsetUnit:'百分比',offsetX:24-revision*2,offsetY:20-revision,
+  angle:`${(3-revision*.25).toFixed(2)}°`,area:20-revision,
+  ...data
+ };
+}
+
 function openLibraryRollbackWorkspace(library){
  if(!rbAllowed()||!library.currentVersion||library.currentVersion==='—')return;
  const timeline=rbTimeline(library);
@@ -6,9 +19,18 @@ function openLibraryRollbackWorkspace(library){
   .sort((a,b)=>rbCompare(b,a)).slice(0,5);
  const at=(states,version)=>states.filter(s=>rbCompare(s.version,version)<=0).at(-1)?.data??null;
  const candidates=[...timeline].map(([part,states])=>({part,current:at(states,library.currentVersion),sources:versions.map(version=>({version,data:at(states,version)}))})).filter(row=>row.sources.length);let selectedVersion=versions[0];if(!candidates.length){toast('该器件库暂无可对比的历史版本');return}
+ const demo=library.id==='VER-20260902-012'&&rollbackSampleVersions.includes(library.currentVersion);
+ if(demo){
+  const hasBothVersions=row=>row.current&&row.sources[0].data;
+  const preferred=candidates.findIndex(row=>row.part==='0603-100NF'&&hasBothVersions(row));
+  const comparable=preferred>=0?preferred:candidates.findIndex(hasBothVersions);
+  if(comparable>0)candidates.unshift(...candidates.splice(comparable,1));
+ }
  const comparison=index=>{
   const row=candidates[index];
-  return {library:library.library,currentVersion:library.currentVersion,part:row.part,current:row.current,sources:row.sources,selected:row.sources.findIndex(s=>s.version===selectedVersion),onChange:n=>{selectedVersion=row.sources[n].version}};
+  const current=demo?rollbackPreviewSnapshot(row.part,library.currentVersion,row.current):row.current;
+  const sources=demo?row.sources.map(({version,data})=>({version,data:rollbackPreviewSnapshot(row.part,version,data)})):row.sources;
+  return {library:library.library,currentVersion:library.currentVersion,part:row.part,current,sources,demo,selected:sources.findIndex(s=>s.version===selectedVersion),onChange:n=>{selectedVersion=sources[n].version}};
  };
  const {dialog,showPart}=openRollbackParameterComparison(comparison(0));
  attachRollbackBasket(library,candidates,dialog,index=>showPart(comparison(index)));

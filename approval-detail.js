@@ -325,7 +325,7 @@
    q('[data-title]').textContent=record.rollbackCompare?record.library+' · '+record.baseVersion:record.library;
    const meta=q('[data-meta]');
    meta.hidden=false;
-   meta.textContent='当前料号 '+[item.part,item.applicant,item.type].filter(Boolean).join(' · ');
+   meta.textContent='当前料号 '+[item.part,item.applicant,item.type,record.rollbackCompare?.demo?'含示例图和模拟参数':null].filter(Boolean).join(' · ');
    q('.ad-position').textContent=(index+1)+' / '+rows.length+' 条申请';q('[data-prev]').disabled=index===0;q('[data-next]').disabled=index===rows.length-1;q('[data-opinion]').value=item.reviewDraftOpinion||'';
    document.querySelector('#requestDetail .rollback-image-current')?.classList.remove('rollback-image-current');row.classList.add('rollback-image-current');row.scrollIntoView({block:'center',inline:'nearest'});drawRail();
    const counts={basic:all.filter(f=>f.group!=='阈值调整'&&f.changed).length,threshold:all.filter(f=>f.group==='阈值调整'&&f.changed).length};
@@ -594,7 +594,14 @@
   config=rollbackCompareConfig(config);
   const item={part:config.part,type:'修改',candidateId:'rollback-comparison',before:config.current,after:config.sources[config.selected].data};
   const row=document.createElement('tr');row.dataset.detailCandidate=item.candidateId;
-  const updateRow=(row,item)=>{row.innerHTML=aggregateImageCells(item,config.demo===true);row.querySelectorAll('[data-rb-image]').forEach(button=>{button.disabled=true})};updateRow(row,item);
+  const updateRow=(row,item)=>{
+   row.innerHTML=aggregateImageCells(item,config.demo===true);
+   row.querySelectorAll('[data-rb-image]').forEach(button=>{
+    if(item[button.dataset.rbImage]===null)button.closest('td').textContent='—';
+    else button.disabled=true;
+   });
+  };
+  updateRow(row,item);
   const record={library:config.library,baseVersion:config.currentVersion,items:[item],rollbackCompare:{...config,updateRow}};
   const dialog=openCompare(record,item,row,'image');
   return {dialog,showPart:next=>dialog.switchRollbackPart(rollbackCompareConfig(next))};

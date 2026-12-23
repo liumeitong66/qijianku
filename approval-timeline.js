@@ -7,10 +7,9 @@
   if(pending)for(const table of host.querySelectorAll('[data-approval-section=detail] table')){
    const head=table.tHead?.rows[0];if(!head)continue;const index=[...head.cells].findIndex(c=>c.textContent.trim()==='本节点审批结果');if(index<0)continue;head.cells[index].textContent='审批结果';const th=document.createElement('th');th.textContent='审批意见';head.insertBefore(th,head.cells[index+1]||null);
    for(const [n,row] of [...table.tBodies[0].rows].entries()){
-    const item=record.items.find(i=>i.candidateId===row.dataset.detailCandidate)||record.items[n];const cell=row.insertCell(index+1),input=document.createElement('input');input.className='field';input.style.width='180px';input.setAttribute('aria-label','审批意见 '+item.part);input.placeholder='填写审批意见';input.value=item.reviewDraftOpinion||'';input.disabled=!record.reviewStarted||item.approvalStatus==='withdrawn';
+    const item=record.items.find(i=>i.candidateId===row.dataset.detailCandidate)||record.items[n];const cell=row.insertCell(index+1),input=document.createElement('input');input.className='field';input.style.width='180px';input.setAttribute('aria-label','审批意见 '+item.part);input.placeholder='填写审批意见';input.value=item.reviewDraftOpinion||'';input.disabled=host.dataset.reviewPhase!=='editing'||!aggregateReviewable(record,item);
     input.oninput=()=>{item.reviewDraftOpinion=input.value;host.dispatchEvent(new Event('review-opinion-change'))};cell.append(input);
    }
-   const start=[...host.querySelectorAll('.aggregate-top-actions button')].find(b=>b.textContent==='开始审批');if(start){const observe=new MutationObserver(()=>{if(start.hidden){table.querySelectorAll('input[aria-label^="审批意见"]').forEach(input=>{const item=record.items.find(i=>input.getAttribute('aria-label')==='审批意见 '+i.part);input.disabled=item?.approvalStatus==='withdrawn'});observe.disconnect()}});observe.observe(start,{attributes:true,attributeFilter:['hidden']})}
   }
   const sections=[...host.querySelectorAll('[data-approval-section=record]')];if(!sections.length)return;sections.slice(1).forEach(section=>section.remove());const section=sections[0];section.replaceChildren();const heading=document.createElement('h4');heading.className='approval-section-title';heading.textContent='审批记录';section.append(heading);
   const events=[];
